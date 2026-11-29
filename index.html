@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Юбилейный заезд • 50 лет | BYD Song S3</title>
+
+  <!-- Выразительные шрифты с полной поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Rubik:ital,wght@0,600;0,700;0,800;0,900;1,800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       1. БАЗОВЫЕ ПЕРЕМЕННЫЕ И АДАПТИВНАЯ ОБОЛОЧКА MOBILE-FIRST
+       ===================================================================== */
+    :root {
+      --bg-deep: #070d1f;
+      --blue-racing: #1d4ed8;
+      --blue-bright: #3b82f6;
+      --gold-light: #fff3bf;
+      --gold-main: #ffd43b;
+      --gold-deep: #f59f00;
+      --cyan-ev: #00e5ff;
+      --cyan-glow: #00f5d4;
+      --red-led: #ff2442;
+      --green-go: #2ed573;
+      --text-main: #ffffff;
+      --text-soft: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: radial-gradient(circle at 50% 15%, #1d356b 0%, #0b142c 65%, #050914 100%);
+      font-family: 'Rubik', 'Nunito', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Вертикальный корпус: на смартфоне 100% экрана, на ПК — аккуратная игровая рамка */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      background: #101c38;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 212, 59, 0.16);
+    }
+
+    @media (min-width: 520px) and (min-height: 700px) {
+      #app-shell {
+        height: min(94dvh, 890px);
+        border-radius: 30px;
+        border: 3px solid rgba(255, 212, 59, 0.35);
+      }
+    }
+
+    /* =====================================================================
+       2. ВЕРХНЯЯ ПАНЕЛЬ HUD (МОНЕТЫ, ПОДАРКИ, ТУРБО, ПРОГРЕСС 0 → 50 ЛЕТ)
+       ===================================================================== */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: max(8px, env(safe-area-inset-top)) 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hud-counters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(9, 16, 35, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+      font-weight: 800;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+
+    .hud-coins {
+      color: var(--gold-main);
+    }
+
+    .hud-gifts {
+      color: #ff8787;
+    }
+
+    .hud-turbo-pill {
+      flex: 1;
+      min-width: 78px;
+      max-width: 132px;
+      padding: 5px 9px;
+      gap: 6px;
+    }
+
+    .hud-turbo-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .hud-turbo-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00e5ff 0%, #ffd43b 100%);
+      transition: width 0.1s linear;
+    }
+
+    .hud-turbo-pill.ready {
+      border-color: var(--gold-main);
+      box-shadow: 0 0 12px rgba(255, 212, 59, 0.55);
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      background: rgba(9, 16, 35, 0.86);
+      color: #ffffff;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+      transition: transform 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Юбилейная шкала прогресса 0 → 50 ЛЕТ */
+    .jubilee-progress {
+      background: rgba(9, 16, 35, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 212, 59, 0.44);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .prog-edge {
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    .prog-edge-finish {
+      color: var(--gold-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .prog-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: visible;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6 0%, #00e5ff 45%, #ffd43b 100%);
+      box-shadow: 0 0 10px rgba(255, 212, 59, 0.55);
+      transition: width 0.08s linear;
+    }
+
+    .prog-car {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+      transition: left 0.08s linear;
+    }
+
+    .prog-year-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffd43b, #f59f00);
+      color: #1c1300;
+      font-size: 11px;
+      font-weight: 900;
+      min-width: 44px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(245, 159, 0, 0.4);
+    }
+
+    /* =====================================================================
+       3. ИГРОВОЕ ПОЛЕ CANVAS И ЭФФЕКТЫ
+       ===================================================================== */
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: #2bb656;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 46;
+    }
+
+    /* Баннер при пересечении финишной черты */
+    #finish-banner {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.55);
+      transition: opacity 0.35s ease, transform 0.48s cubic-bezier(0.22, 1.38, 0.36, 1);
+    }
+
+    #finish-banner.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .finish-banner-pill {
+      padding: 16px 26px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #ffd43b 0%, #ff922b 52%, #ff4757 100%);
+      border: 4px solid #ffffff;
+      color: #ffffff;
+      font-size: clamp(22px, 7vw, 32px);
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      letter-spacing: 0.8px;
+    }
+
+    /* =====================================================================
+       4. НИЖНИЕ ЭРГОНОМИЧНЫЕ КНОПКИ УПРАВЛЕНИЯ
+       ===================================================================== */
+    #controls-dock {
+      position: relative;
+      z-index: 25;
+      background: linear-gradient(180deg, #16244b 0%, #0b132b 100%);
+      border-top: 2.5px solid rgba(255, 212, 59, 0.28);
+      padding: 10px 10px max(12px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1.05fr 1fr;
+      gap: 9px;
+      box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.5);
+      touch-action: none;
+    }
+
+    .ctrl-btn {
+      position: relative;
+      height: 68px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      font-family: 'Rubik', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      overflow: hidden;
+      touch-action: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+
+    .ctrl-btn-dir {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      box-shadow: 0 5px 0 #1e3a8a, 0 8px 16px rgba(0, 0, 0, 0.35), inset 0 2px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .ctrl-btn-dir .ico {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .ctrl-btn-dir .lbl {
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .ctrl-btn.pressed {
+      transform: translateY(4px) scale(0.97);
+    }
+
+    .ctrl-btn-dir.pressed {
+      box-shadow: 0 1px 0 #1e3a8a, 0 3px 8px rgba(0, 0, 0, 0.35);
+      filter: brightness(1.15);
+    }
+
+    /* Центральная кнопка ТУРБО */
+    .ctrl-btn-turbo {
+      background: linear-gradient(180deg, #2b3a5c 0%, #172038 100%);
+      box-shadow: 0 5px 0 #0c1222, 0 8px 16px rgba(0, 0, 0, 0.35);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+    }
+
+    .turbo-btn-fill {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, rgba(255, 212, 59, 0.42) 0%, rgba(245, 159, 0, 0.68) 100%);
+      transition: height 0.14s ease;
+      pointer-events: none;
+    }
+
+    .turbo-btn-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .turbo-btn-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .ctrl-btn-turbo.ready {
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 55%, #e8590c 100%);
+      color: #1c1100;
+      border-color: #fff9db;
+      box-shadow: 0 5px 0 #a63700, 0 0 24px rgba(255, 212, 59, 0.85), inset 0 2px 2px rgba(255, 255, 255, 0.65);
+      animation: turboGlow 0.85s ease-in-out infinite;
+    }
+
+    .ctrl-btn-turbo.ready .turbo-btn-fill {
+      opacity: 0;
+    }
+
+    .ctrl-btn-turbo.active-boost {
+      background: linear-gradient(180deg, #00f5d4 0%, #00bbf9 55%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 3px 0 #1e3a8a, 0 0 26px rgba(0, 245, 212, 0.9);
+      animation: none;
+    }
+
+    @keyframes turboGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 5px 0 #a63700, 0 0 18px rgba(255, 212, 59, 0.75);
+      }
+      50% {
+        transform: scale(1.035);
+        box-shadow: 0 5px 0 #a63700, 0 0 30px rgba(255, 212, 59, 1);
+      }
+    }
+
+    /* =====================================================================
+       5. МОДАЛЬНЫЕ ЭКРАНЫ: СТАРТ И ФИНАЛЬНАЯ ПОЗДРАВИТЕЛЬНАЯ ОТКРЫТКА
+       ===================================================================== */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 20%, rgba(25, 53, 120, 0.93) 0%, rgba(8, 14, 32, 0.96) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .overlay-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Стартовая карточка */
+    .start-card {
+      width: 100%;
+      max-width: 404px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      background: linear-gradient(180deg, rgba(22, 39, 86, 0.98) 0%, rgba(12, 21, 48, 0.99) 100%);
+      border: 3px solid var(--gold-main);
+      border-radius: 26px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 0 34px rgba(255, 212, 59, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      position: relative;
+    }
+
+    .checkered-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      border-radius: 22px 22px 0 0;
+      background: repeating-linear-gradient(
+        90deg,
+        #ffffff 0px,
+        #ffffff 12px,
+        #111827 12px,
+        #111827 24px
+      );
+    }
+
+    .jubilee-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffd43b 0%, #f59f00 50%, #ffd43b 100%);
+      color: #1a1100;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(255, 212, 59, 0.45);
+    }
+
+    .start-main-title {
+      margin-top: 10px;
+      font-size: clamp(23px, 6.2vw, 29px);
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #ffffff 15%, #ffe066 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .start-subtitle {
+      margin-top: 4px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    /* Бейдж серой BYD Song S3 на старте */
+    .car-badge-stage {
+      margin: 14px auto;
+      width: 100%;
+      max-width: 268px;
+      height: 112px;
+      border-radius: 20px;
+      background: radial-gradient(ellipse at 50% 55%, rgba(59, 130, 246, 0.36) 0%, rgba(11, 18, 38, 0.92) 74%);
+      border: 2px solid rgba(255, 212, 59, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.16);
+    }
+
+    .car-badge-pill {
+      position: absolute;
+      bottom: 7px;
+      right: 9px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 212, 59, 0.5);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold-main);
+      letter-spacing: 0.4px;
+    }
+
+    .car-badge-svg {
+      animation: badgeHover 2.2s ease-in-out infinite;
+      margin-bottom: 6px;
+    }
+
+    @keyframes badgeHover {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .hints-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 10px 0 16px;
+      text-align: left;
+    }
+
+    .hint-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #e2e8f0;
+    }
+
+    .hint-ico {
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .btn-go {
+      width: 100%;
+      padding: 15px 20px;
+      border: 2px solid #d3f9d8;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #40c057 0%, #2b8a3e 100%);
+      color: #ffffff;
+      font-family: 'Rubik', sans-serif;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #1b5e2a, 0 12px 26px rgba(46, 213, 115, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-go:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1b5e2a, 0 4px 12px rgba(46, 213, 115, 0.4);
+    }
+
+    .start-foot-note {
+      margin-top: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    /* =====================================================================
+       6. ФИНАЛЬНАЯ ПРОКРУЧИВАЕМАЯ ЮБИЛЕЙНАЯ ОТКРЫТКА
+       ===================================================================== */
+    #finish-screen {
+      z-index: 50;
+      background: radial-gradient(circle at 50% 18%, rgba(20, 38, 86, 0.68) 0%, rgba(7, 12, 26, 0.86) 100%);
+    }
+
+    .jubilee-card {
+      width: 100%;
+      max-width: 422px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      background: linear-gradient(180deg, #1b2c5c 0%, #0f1a38 100%);
+      border: 3px solid var(--gold-main);
+      border-radius: 26px;
+      padding: 20px 16px 18px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 42px rgba(255, 212, 59, 0.3);
+      transform: scale(0.86) translateY(24px);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.45s ease;
+    }
+
+    /* Аккуратная полоса прокрутки для десктопа и мобильных */
+    .jubilee-card::-webkit-scrollbar {
+      width: 6px;
+    }
+    .jubilee-card::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+    }
+    .jubilee-card::-webkit-scrollbar-thumb {
+      background: rgba(255, 212, 59, 0.55);
+      border-radius: 999px;
+    }
+
+    #finish-screen.visible-card .jubilee-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .card-top-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffd43b, #ff922b, #ffd43b);
+      color: #1c1200;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(255, 180, 43, 0.45);
+    }
+
+    /* Золотая рамка под фотографию dad50years.jpg */
+    .photo-frame {
+      margin: 14px auto 12px;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 4 / 3;
+      border-radius: 20px;
+      padding: 5px;
+      background: linear-gradient(135deg, #fff3bf 0%, #ffd43b 42%, #f59f00 72%, #00e5ff 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 15px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1d2d59 0%, #111b36 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    .photo-fallback {
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      border: 2px dashed rgba(255, 212, 59, 0.5);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
+    .photo-fallback-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: #fde68a;
+    }
+
+    .card-greeting-title {
+      font-size: clamp(23px, 6.4vw, 28px);
+      font-weight: 900;
+      line-height: 1.18;
+      margin: 4px 0 12px;
+      background: linear-gradient(180deg, #fff9db 0%, #ffd43b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Тёплое оформление абзацев поздравления */
+    .card-greeting-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 212, 59, 0.25);
+      border-radius: 18px;
+      padding: 15px 15px;
+      margin-bottom: 14px;
+      text-align: left;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .card-greeting-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card-greeting-paragraphs p {
+      font-family: 'Nunito', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.56;
+      color: #f8fafc;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .card-greeting-paragraphs p:first-child {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffe066;
+    }
+
+    .card-greeting-paragraphs p:last-child {
+      font-weight: 800;
+      color: #fff3bf;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    /* Компактная статистика заезда */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-tile {
+      background: rgba(8, 15, 34, 0.72);
+      border: 1px solid rgba(255, 212, 59, 0.24);
+      border-radius: 14px;
+      padding: 8px 6px;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold-main);
+    }
+
+    .stat-label {
+      font-family: 'Nunito', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .btn-replay {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #99e9f2;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #22b8cf 0%, #1098ad 100%);
+      color: #ffffff;
+      font-family: 'Rubik', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #0b7285, 0 8px 20px rgba(34, 184, 207, 0.42);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-replay:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #0b7285;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Верхняя игровая панель HUD -->
+    <header id="hud" class="hidden" aria-label="Панель показателей заезда">
+      <div class="hud-top-row">
+        <div class="hud-counters">
+          <div class="hud-pill hud-coins" title="Собранные монеты">
+            <span>🪙</span>
+            <span id="hud-coins-val">0</span>
+          </div>
+
+          <div class="hud-pill hud-gifts" title="Собранные подарки">
+            <span>🎁</span>
+            <span id="hud-gifts-val">0</span>
+          </div>
+
+          <div id="hud-turbo-pill" class="hud-pill hud-turbo-pill" title="Заряд Турбо">
+            <span>⚡</span>
+            <div class="hud-turbo-track">
+              <div id="hud-turbo-fill" class="hud-turbo-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-sound" class="sound-btn" type="button" aria-label="Включить или выключить звук" title="Звук">
+          🔊
+        </button>
+      </div>
+
+      <!-- Юбилейная полоса прогресса 0 → 50 ЛЕТ -->
+      <div class="jubilee-progress">
+        <span class="prog-edge">0</span>
+        <div class="prog-track">
+          <div id="prog-fill" class="prog-fill"></div>
+          <div id="prog-car" class="prog-car" aria-hidden="true">
+            <!-- Мини-иконка серой BYD Song S3 -->
+            <svg width="24" height="14" viewBox="0 0 24 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="20" height="10" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>
+              <rect x="6" y="3.6" width="10" height="6.8" rx="2" fill="#0f172a"/>
+              <rect x="2" y="3.5" width="1.8" height="7" rx="0.9" fill="#ff2442"/>
+              <circle cx="20.5" cy="4.2" r="1" fill="#e0f2fe"/>
+              <circle cx="20.5" cy="9.8" r="1" fill="#e0f2fe"/>
+            </svg>
+          </div>
+        </div>
+        <span id="prog-finish-label" class="prog-edge prog-edge-finish">🏁 50 ЛЕТ</span>
+        <span id="prog-year-badge" class="prog-year-badge">0/50</span>
+      </div>
+    </header>
+
+    <!-- Область гоночного поля -->
+    <main id="canvas-container">
+      <canvas id="game-canvas"></canvas>
+      <div id="finish-banner">
+        <div id="finish-banner-pill" class="finish-banner-pill">🏁 ФИНИШ • 50 ЛЕТ! 🏁</div>
+      </div>
+    </main>
+
+    <!-- Нижние эргономичные кнопки управления -->
+    <nav id="controls-dock" aria-label="Кнопки управления машиной">
+      <button id="btn-left" class="ctrl-btn ctrl-btn-dir" type="button" aria-label="Повернуть влево">
+        <span class="ico">◀</span>
+        <span class="lbl">ВЛЕВО</span>
+      </button>
+
+      <button id="btn-turbo" class="ctrl-btn ctrl-btn-turbo" type="button" aria-label="Включить турбо">
+        <div id="turbo-btn-fill" class="turbo-btn-fill"></div>
+        <div class="turbo-btn-inner">
+          <span id="turbo-btn-label">⚡ ТУРБО</span>
+          <span id="turbo-btn-sub" class="turbo-btn-sub">0%</span>
+        </div>
+      </button>
+
+      <button id="btn-right" class="ctrl-btn ctrl-btn-dir" type="button" aria-label="Повернуть вправо">
+        <span class="ico">▶</span>
+        <span class="lbl">ВПРАВО</span>
+      </button>
+    </nav>
+
+    <!-- Полноэкранный Canvas для салюта и разноцветного конфетти -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Стартовый экран -->
+    <section id="start-screen" class="overlay-screen" aria-label="Стартовый экран игры">
+      <div class="start-card">
+        <div class="checkered-top"></div>
+        <div id="start-banner" class="jubilee-banner">ЮБИЛЕЙНЫЙ ЗАЕЗД • 50 ЛЕТ</div>
+        <h1 id="start-title" class="start-main-title">С 50-летием, Папа!</h1>
+        <p id="start-car-subtitle" class="start-subtitle">За рулём серой BYD Song S3</p>
+
+        <!-- Фирменный бейдж серой BYD Song S3 -->
+        <div class="car-badge-stage" aria-hidden="true">
+          <svg class="car-badge-svg" width="166" height="80" viewBox="0 0 166 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="32" cy="40" rx="28" ry="11" fill="url(#evTrail)" opacity="0.8"/>
+            <!-- Колёсные арки и шины -->
+            <rect x="34" y="10" width="26" height="9" rx="4" fill="#0f172a"/>
+            <rect x="106" y="10" width="26" height="9" rx="4" fill="#0f172a"/>
+            <rect x="34" y="61" width="26" height="9" rx="4" fill="#0f172a"/>
+            <rect x="106" y="61" width="26" height="9" rx="4" fill="#0f172a"/>
+            <!-- Металлический серый кузов кроссовера -->
+            <rect x="20" y="15" width="128" height="50" rx="18" fill="url(#bydMetallic)" stroke="#e2e8f0" stroke-width="1.6"/>
+            <!-- Рельефные грани капота -->
+            <path d="M110 22 L139 25 M110 58 L139 55" stroke="#f8fafc" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+            <!-- Боковые зеркала -->
+            <ellipse cx="102" cy="11.5" rx="5.5" ry="3.2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+            <ellipse cx="102" cy="68.5" rx="5.5" ry="3.2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+            <!-- Панорамная тёмная крыша и остекление -->
+            <rect x="42" y="21" width="68" height="38" rx="11" fill="url(#panoGlass)" stroke="#475569" stroke-width="1.5"/>
+            <!-- Блик на лобовом стекле -->
+            <path d="M88 24 L105 24 L100 56 L84 56 Z" fill="#ffffff" opacity="0.18"/>
+            <!-- Сплошная красная LED-полоса задних фонарей BYD -->
+            <rect x="21" y="20" width="5.5" height="40" rx="2.75" fill="#ff2442"/>
+            <rect x="19" y="19" width="8.5" height="42" rx="4" fill="#ff2442" opacity="0.45"/>
+            <rect x="22.8" y="22" width="1.8" height="36" rx="0.9" fill="#ffd6de"/>
+            <!-- Передние LED-фары -->
+            <path d="M140 20 C145 22 146 27 145 31 L140 29 Z" fill="#e0f2fe"/>
+            <path d="M140 60 C145 58 146 53 145 49 L140 51 Z" fill="#e0f2fe"/>
+            <defs>
+              <linearGradient id="bydMetallic" x1="20" y1="15" x2="148" y2="65" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="38%" stop-color="#cbd5e1"/>
+                <stop offset="68%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="panoGlass" x1="42" y1="21" x2="110" y2="59" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="50%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#090f1d"/>
+              </linearGradient>
+              <radialGradient id="evTrail" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+          <span id="car-badge-pill" class="car-badge-pill">BYD SONG S3</span>
+        </div>
+
+        <div class="hints-grid">
+          <div class="hint-box">
+            <span class="hint-ico">🕹️</span>
+            <span>Жми кнопки снизу, экран по бокам или стрелки</span>
+          </div>
+          <div class="hint-box">
+            <span class="hint-ico">⭐</span>
+            <span>Лови звёзды «50», подарки 🎁 и монеты 🪙</span>
+          </div>
+          <div class="hint-box">
+            <span class="hint-ico">⚡</span>
+            <span>Наезжай на <b>&gt;&gt;&gt;</b> и включай ТУРБО</span>
+          </div>
+          <div class="hint-box">
+            <span class="hint-ico">🍌</span>
+            <span>Объезжай бананы, конусы и попутки</span>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-go" type="button">ПОЕХАЛИ! 🏁</button>
+        <p class="start-foot-note">🔊 Включи звук для полного праздничного эффекта!</p>
+      </div>
+    </section>
+
+    <!-- Финальная прокручиваемая юбилейная открытка -->
+    <section id="finish-screen" class="overlay-screen hidden" aria-label="Поздравительная открытка с 50-летием">
+      <div id="jubilee-card" class="jubilee-card">
+        <div id="card-top-badge" class="card-top-badge">🏆 ФИНИШ • 50 ЛЕТ 🏆</div>
+
+        <!-- Рамка для фото dad50years.jpg -->
+        <div class="photo-frame">
+          <div id="photo-container" class="photo-inner"></div>
+        </div>
+
+        <h2 id="card-title" class="card-greeting-title">С 50-летием, Папа!</h2>
+
+        <!-- Абзацы поздравления -->
+        <div class="card-greeting-box">
+          <div id="card-paragraphs" class="card-greeting-paragraphs"></div>
+        </div>
+
+        <!-- Компактная статистика заезда -->
+        <div class="stats-row">
+          <div class="stat-tile">
+            <div id="stat-coins" class="stat-value">0</div>
+            <div class="stat-label">🪙 Монеты</div>
+          </div>
+          <div class="stat-tile">
+            <div id="stat-gifts" class="stat-value">0</div>
+            <div class="stat-label">🎁 Подарки</div>
+          </div>
+          <div class="stat-tile">
+            <div id="stat-time" class="stat-value">0.0 с</div>
+            <div class="stat-label">⏱️ Время</div>
+          </div>
+        </div>
+
+        <button id="btn-replay" class="btn-replay" type="button">Проехать ещё раз 🔄</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =======================================================================
+       1. ГЛАВНЫЕ НАСТРОЙКИ ИГРЫ И ПОЗДРАВЛЕНИЯ (ЛЕГКО МЕНЯТЬ ПРИ ЖЕЛАНИИ)
+       ======================================================================= */
+    const CONFIG = {
+      age: 50,
+      carModel: 'BYD Song S3',
+      photoUrl: 'dad50years.jpg',
+      greetingTitle: 'С 50-летием, Папа!',
+      greetingParagraphs: [
+        'Дорогой мой папа, поздравляю тебя с днём рождения!',
+        'Тебе уже 50 лет — это настоящее достижение, ведь ты прошёл все эти годы, никогда не сдаваясь, и до сих пор остаёшься таким же сильным. Мы с Адиной выросли рядом с тобой, и всю нашу жизнь ты был для нас опорой и примером для подражания. Когда нам было тяжело, ты всегда был готов прийти на помощь, дать совет и вовремя направить нас, когда мы оказывались неправы.',
+        'Ты подарил нам очень много улыбок, счастья, радости и светлых воспоминаний. Я до сих пор бережно храню все тёплые моменты, проведённые с тобой, и буду хранить их всегда.',
+        'Желаю тебе крепкого здоровья, огромного счастья (которое у тебя уже есть в виде нас, но пусть его будет ещё больше!), много-много денег и чтобы ты продолжал заниматься тем, что приносит тебе настоящее удовольствие. И пусть у нас впереди будет ещё больше радостных дней вместе.',
+        'Оставайся таким же, пап, каким ты был для нас всю жизнь! ПОЗДРАВЛЯЮ!!!'
+      ],
+      raceDistance: 5000 // ~45–60 секунд весёлого и гарантированно проходимого заезда
+    };
+
+    /* =======================================================================
+       2. СИНТЕЗАТОР ЗВУКОВ MARIO KART (WEB AUDIO API, БЕЗ ВНЕШНИХ ФАЙЛОВ)
+       ======================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.engineOsc = null;
+        this.engineGain = null;
+      }
+
+      /** Разблокировка аудиоконтекста по первому касанию или клику */
+      unlock() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          console.warn('Web Audio API недоступен:', err);
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) {
+          this.stopEngineHum();
+        }
+        return this.muted;
+      }
+
+      /** Мягкий футуристичный гул электромотора BYD во время заезда */
+      startEngineHum() {
+        if (this.muted || !this.ctx || this.engineOsc) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(110, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.018, this.ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          this.engineOsc = osc;
+          this.engineGain = gain;
+        } catch (_) {}
+      }
+
+      /** Обновляет тональность электромотора в зависимости от скорости и Турбо */
+      updateEngineHum(speedRatio, isBoosting) {
+        if (this.muted || !this.ctx || !this.engineOsc || !this.engineGain) return;
+        try {
+          const now = this.ctx.currentTime;
+          const targetFreq = 95 + speedRatio * 95 + (isBoosting ? 75 : 0);
+          const targetVol = isBoosting ? 0.028 : 0.015;
+          this.engineOsc.frequency.setTargetAtTime(targetFreq, now, 0.08);
+          this.engineGain.gain.setTargetAtTime(targetVol, now, 0.08);
+        } catch (_) {}
+      }
+
+      stopEngineHum() {
+        if (!this.engineOsc || !this.engineGain || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          this.engineGain.gain.cancelScheduledValues(now);
+          this.engineGain.gain.setTargetAtTime(0.0001, now, 0.06);
+          const oscRef = this.engineOsc;
+          setTimeout(() => {
+            try { oscRef.stop(); oscRef.disconnect(); } catch (_) {}
+          }, 160);
+        } catch (_) {}
+        this.engineOsc = null;
+        this.engineGain = null;
+      }
+
+      /** Базовая нота с плавной огибающей */
+      playTone(freq, duration, type = 'triangle', volume = 0.14, delay = 0, slideTo = null) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+          }
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        } catch (_) {}
+      }
+
+      /** Сигналы стартового светофора: 3 - 2 - 1 - СТАРТ! */
+      countdownBeep(isGo = false) {
+        if (isGo) {
+          this.playTone(587.33, 0.15, 'square', 0.1, 0);
+          this.playTone(880.0, 0.36, 'triangle', 0.17, 0.04);
+          this.playTone(1174.66, 0.42, 'sine', 0.14, 0.08);
+        } else {
+          this.playTone(440.0, 0.19, 'triangle', 0.15, 0);
+        }
+      }
+
+      /** Звон золотой монеты */
+      coin() {
+        this.playTone(987.77, 0.08, 'square', 0.085, 0);
+        this.playTone(1318.51, 0.22, 'square', 0.095, 0.07);
+      }
+
+      /** Праздничный перезвон при сборе подарка */
+      gift() {
+        this.playTone(523.25, 0.09, 'triangle', 0.14, 0);
+        this.playTone(659.25, 0.09, 'triangle', 0.14, 0.065);
+        this.playTone(783.99, 0.09, 'triangle', 0.14, 0.13);
+        this.playTone(1046.5, 0.24, 'sine', 0.16, 0.195);
+      }
+
+      /** Искристый звук юбилейной звезды «50» */
+      star50() {
+        const notes = [659.25, 783.99, 1046.5, 1318.51, 1567.98];
+        notes.forEach((f, idx) => {
+          this.playTone(f, 0.14, 'triangle', 0.14, idx * 0.055);
+        });
+      }
+
+      /** Электрический свист ускорения */
+      boostWhoosh() {
+        this.playTone(230, 0.36, 'sawtooth', 0.085, 0, 980);
+        this.playTone(350, 0.42, 'triangle', 0.12, 0.03, 1340);
+      }
+
+      /** Забавный занос на банане/конусе */
+      spinWobble() {
+        this.playTone(660, 0.16, 'sawtooth', 0.095, 0, 210);
+        this.playTone(520, 0.18, 'triangle', 0.11, 0.13, 160);
+        this.playTone(360, 0.22, 'sine', 0.11, 0.26, 130);
+      }
+
+      /** Отбрасывание препятствия в режиме Турбо */
+      turboSmash() {
+        this.playTone(240, 0.12, 'square', 0.095, 0, 560);
+      }
+
+      /** Праздничная фанфара ко дню рождения на финише */
+      birthdayFanfare() {
+        const melody = [
+          { f: 523.25, d: 0.14, t: 0.00 }, // C5
+          { f: 523.25, d: 0.12, t: 0.15 }, // C5
+          { f: 587.33, d: 0.24, t: 0.29 }, // D5
+          { f: 523.25, d: 0.24, t: 0.55 }, // C5
+          { f: 698.46, d: 0.24, t: 0.81 }, // F5
+          { f: 659.25, d: 0.42, t: 1.07 }, // E5
+          { f: 783.99, d: 0.15, t: 1.54 }, // G5
+          { f: 1046.5, d: 0.58, t: 1.71 }  // C6!
+        ];
+        melody.forEach((n) => {
+          this.playTone(n.f, n.d, 'triangle', 0.16, n.t);
+          this.playTone(n.f * 0.5, n.d, 'sine', 0.08, n.t);
+        });
+      }
+
+      /** Хлопок салюта */
+      fireworkPop() {
+        this.playTone(170 + Math.random() * 130, 0.14, 'sine', 0.06, 0, 50);
+      }
+    }
+
+    /* =======================================================================
+       3. СИСТЕМА ПРАЗДНИЧНОГО САЛЮТА И КОНФЕТТИ НА ФИНИШЕ
+       ======================================================================= */
+    class JubileeFireworks {
+      constructor(canvas, sound) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.sound = sound;
+        this.active = false;
+        this.sparks = [];
+        this.confetti = [];
+        this.burstCooldown = 0;
+        this.w = 0;
+        this.h = 0;
+        this.palette = ['#ffd43b', '#ffe066', '#f59f00', '#ffffff', '#00e5ff', '#ff4757', '#2ed573', '#a855f7'];
+      }
+
+      resize(w, h) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = w;
+        this.h = h;
+        this.canvas.width = Math.floor(w * dpr);
+        this.canvas.height = Math.floor(h * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      start() {
+        this.active = true;
+        this.sparks = [];
+        this.confetti = [];
+        this.burstCooldown = 0.08;
+
+        for (let i = 0; i < 80; i++) {
+          this.confetti.push(this.makeConfetti(true));
+        }
+        this.spawnBurst(this.w * 0.25, this.h * 0.22);
+        this.spawnBurst(this.w * 0.76, this.h * 0.19);
+      }
+
+      stop() {
+        this.active = false;
+        this.sparks = [];
+        this.confetti = [];
+        this.ctx.clearRect(0, 0, this.w, this.h);
+      }
+
+      makeConfetti(spreadTop = false) {
+        const color = this.palette[Math.floor(Math.random() * this.palette.length)];
+        return {
+          x: Math.random() * this.w,
+          y: spreadTop ? -Math.random() * this.h * 0.75 : -16,
+          vx: (Math.random() - 0.5) * 62,
+          vy: 75 + Math.random() * 115,
+          size: 6 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 9,
+          color
+        };
+      }
+
+      spawnBurst(x, y) {
+        const color = this.palette[Math.floor(Math.random() * this.palette.length)];
+        const count = 36;
+        this.sound.fireworkPop();
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+          const spd = 70 + Math.random() * 175;
+          this.sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            life: 1.0,
+            decay: 0.72 + Math.random() * 0.45,
+            size: 2.3 + Math.random() * 2.8,
+            color: Math.random() < 0.35 ? '#fff9db' : color
+          });
+        }
+      }
+
+      updateAndDraw(dt) {
+        if (!this.active) return;
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.w, this.h);
+
+        this.burstCooldown -= dt;
+        if (this.burstCooldown <= 0) {
+          this.spawnBurst(
+            this.w * (0.14 + Math.random() * 0.72),
+            this.h * (0.10 + Math.random() * 0.36)
+          );
+          this.burstCooldown = 0.68 + Math.random() * 0.68;
+        }
+
+        // Искры фейерверков
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const s = this.sparks[i];
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vy += 175 * dt;
+          s.vx *= 0.985;
+          s.life -= s.decay * dt;
+          if (s.life <= 0) {
+            this.sparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, s.life);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Разноцветное конфетти
+        for (let i = 0; i < this.confetti.length; i++) {
+          const c = this.confetti[i];
+          c.x += c.vx * dt + Math.sin(c.y * 0.03) * 18 * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+
+          if (c.y > this.h + 22) {
+            this.confetti[i] = this.makeConfetti(false);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = 0.92;
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.size / 2, -c.size * 0.3, c.size, c.size * 0.6);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* =======================================================================
+       4. ОСНОВНОЙ ДВИЖОК ГОНОЧНОЙ ИГРЫ «ЮБИЛЕЙНЫЙ ЗАЕЗД • 50 ЛЕТ»
+       ======================================================================= */
+    class JubileeRaceGame {
+      constructor() {
+        this.canvas = document.getElementById('game-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.fxCanvas = document.getElementById('fx-canvas');
+        this.shell = document.getElementById('app-shell');
+        this.container = document.getElementById('canvas-container');
+
+        this.sound = new SoundEngine();
+        this.fireworks = new JubileeFireworks(this.fxCanvas, this.sound);
+
+        // Кэш UI-элементов
+        this.ui = {
+          hud: document.getElementById('hud'),
+          coinsVal: document.getElementById('hud-coins-val'),
+          giftsVal: document.getElementById('hud-gifts-val'),
+          hudTurboPill: document.getElementById('hud-turbo-pill'),
+          hudTurboFill: document.getElementById('hud-turbo-fill'),
+          progFill: document.getElementById('prog-fill'),
+          progCar: document.getElementById('prog-car'),
+          progFinishLabel: document.getElementById('prog-finish-label'),
+          progYearBadge: document.getElementById('prog-year-badge'),
+          btnSound: document.getElementById('btn-sound'),
+          btnLeft: document.getElementById('btn-left'),
+          btnRight: document.getElementById('btn-right'),
+          btnTurbo: document.getElementById('btn-turbo'),
+          turboBtnFill: document.getElementById('turbo-btn-fill'),
+          turboBtnLabel: document.getElementById('turbo-btn-label'),
+          turboBtnSub: document.getElementById('turbo-btn-sub'),
+          startScreen: document.getElementById('start-screen'),
+          startBanner: document.getElementById('start-banner'),
+          startTitle: document.getElementById('start-title'),
+          startCarSubtitle: document.getElementById('start-car-subtitle'),
+          carBadgePill: document.getElementById('car-badge-pill'),
+          btnStart: document.getElementById('btn-start'),
+          finishBanner: document.getElementById('finish-banner'),
+          finishBannerPill: document.getElementById('finish-banner-pill'),
+          finishScreen: document.getElementById('finish-screen'),
+          jubileeCard: document.getElementById('jubilee-card'),
+          cardTopBadge: document.getElementById('card-top-badge'),
+          photoContainer: document.getElementById('photo-container'),
+          cardTitle: document.getElementById('card-title'),
+          cardParagraphs: document.getElementById('card-paragraphs'),
+          statCoins: document.getElementById('stat-coins'),
+          statGifts: document.getElementById('stat-gifts'),
+          statTime: document.getElementById('stat-time'),
+          btnReplay: document.getElementById('btn-replay')
+        };
+
+        // Геометрия трассы (адаптируется под экран)
+        this.width = 400;
+        this.height = 600;
+        this.roadWidth = 290;
+        this.roadLeft = 55;
+        this.laneCount = 4;
+        this.laneWidth = 72.5;
+        this.pxPerUnit = 5.4; // Масштаб: 5000 условных единиц ≈ 45–58 секунд весёлой гонки
+
+        // Состояние: 'menu' | 'countdown' | 'playing' | 'finishing' | 'finished'
+        this.state = 'menu';
+        this.lastTimestamp = 0;
+
+        // Точный трекинг мультитача по pointerId (исключает залипания)
+        this.input = {
+          keyLeft: false,
+          keyRight: false,
+          leftPointers: new Set(),
+          rightPointers: new Set(),
+          canvasPointerId: null,
+          canvasDir: 0
+        };
+
+        this.applyConfig();
+        this.resetRace();
+        this.bindControls();
+        this.handleResize();
+      }
+
+      /** Подставляет тексты, возраст, модель машины и фотографию из CONFIG */
+      applyConfig() {
+        this.ui.startBanner.textContent = `ЮБИЛЕЙНЫЙ ЗАЕЗД • ${CONFIG.age} ЛЕТ`;
+        this.ui.startTitle.textContent = CONFIG.greetingTitle;
+        this.ui.startCarSubtitle.textContent = `За рулём серой ${CONFIG.carModel}`;
+        this.ui.carBadgePill.textContent = CONFIG.carModel.toUpperCase();
+        this.ui.progFinishLabel.textContent = `🏁 ${CONFIG.age} ЛЕТ`;
+        this.ui.finishBannerPill.textContent = `🏁 ФИНИШ • ${CONFIG.age} ЛЕТ! 🏁`;
+        this.ui.cardTopBadge.textContent = `🏆 ФИНИШ • ${CONFIG.age} ЛЕТ 🏆`;
+        this.ui.cardTitle.textContent = CONFIG.greetingTitle;
+
+        // Рендерим каждый абзац поздравления отдельным элементом <p>
+        this.ui.cardParagraphs.innerHTML = '';
+        CONFIG.greetingParagraphs.forEach((text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          this.ui.cardParagraphs.appendChild(p);
+        });
+
+        this.setupPhotoFrame();
+      }
+
+      /** Загружает фото dad50years.jpg с понятным fallback при локальном превью */
+      setupPhotoFrame() {
+        const box = this.ui.photoContainer;
+        box.innerHTML = '';
+
+        const showFallback = () => {
+          const filename = CONFIG.photoUrl || 'dad50years.jpg';
+          box.innerHTML = `
+            <div class="photo-fallback">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ffd43b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <div class="photo-fallback-text">
+                Фото «${filename}» появится здесь автоматически, когда файл будет лежать в той же папке на GitHub
+              </div>
+            </div>
+          `;
+        };
+
+        if (CONFIG.photoUrl && CONFIG.photoUrl.trim() !== '') {
+          const img = document.createElement('img');
+          img.src = CONFIG.photoUrl.trim();
+          img.alt = `Юбилейное фото — ${CONFIG.age} лет`;
+          img.onerror = () => showFallback();
+          box.appendChild(img);
+        } else {
+          showFallback();
+        }
+      }
+
+      /** Сброс всех игровых параметров перед новым заездом */
+      resetRace() {
+        this.distance = 0;
+        this.raceTime = 0;
+        this.coins = 0;
+        this.gifts = 0;
+
+        // Базовая скорость 92 ед/с при дистанции 5000 => ~48–55 секунд с учётом бонусов и препятствий
+        this.baseSpeed = 92;
+        this.currentSpeed = 0;
+        this.worldScrollPx = 0;
+
+        this.countdownStep = 3;
+        this.countdownTimer = 0;
+        this.goTextTimer = 0;
+        this.finishDelayTimer = 0;
+
+        this.input.leftPointers.clear();
+        this.input.rightPointers.clear();
+        this.input.canvasPointerId = null;
+        this.input.canvasDir = 0;
+        this.ui.btnLeft.classList.remove('pressed');
+        this.ui.btnRight.classList.remove('pressed');
+
+        this.player = {
+          normX: 0.5,         // Позиция на дороге 0..1
+          vx: 0,
+          tilt: 0,            // Наклон кузова при повороте
+          spinAngle: 0,       // Оборот на 360° при столкновении
+          spinTimer: 0,
+          invulnTimer: 0,     // Мигание неуязвимости после разворота
+          turboCharge: 25,    // Начальный заряд 25%
+          turboTimer: 0,      // Большое Турбо от кнопки (ускорение + щит)
+          miniBoostTimer: 0   // Мини-ускорение от звезды «50» или стрелок >>>
+        };
+
+        this.entities = [];
+        this.decorations = [];
+        this.particles = [];
+        this.floatingTexts = [];
+
+        this.spawnTimer = 0.55;
+        this.padTimer = 2.8;
+        this.starTimer = 4.6;
+        this.decorAccum = 0;
+        this.screenShake = 0;
+
+        this.seedDecorations();
+        this.updateHUD();
+        this.updateTurboUI();
+      }
+
+      /** Заселяем обочины деревьями, кустами, шариками и баннерами «50» */
+      seedDecorations() {
+        this.decorations = [];
+        for (let y = -50; y < 950; y += 70) {
+          this.spawnDecorRow(y);
+        }
+      }
+
+      spawnDecorRow(yPos) {
+        const types = ['tree', 'tree', 'bush', 'balloon', 'banner50'];
+        const colors = ['#ffd43b', '#ff4757', '#00e5ff', '#3b82f6', '#f59f00'];
+
+        [-1, 1].forEach((side) => {
+          const type = types[Math.floor(Math.random() * types.length)];
+          this.decorations.push({
+            side,
+            offsetRatio: type === 'banner50' ? 0.82 : 0.24 + Math.random() * 0.52,
+            y: yPos + (Math.random() - 0.5) * 24,
+            type,
+            scale: 0.85 + Math.random() * 0.3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            phase: Math.random() * Math.PI * 2
+          });
+        });
+      }
+
+      /** Адаптация размеров обоих Canvas под экран и DPR */
+      handleResize() {
+        const rect = this.container.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(300, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.width = w;
+        this.height = h;
+        this.canvas.width = Math.floor(w * dpr);
+        this.canvas.height = Math.floor(h * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.roadWidth = Math.min(w * 0.72, 344);
+        this.roadLeft = (w - this.roadWidth) / 2;
+        this.laneWidth = this.roadWidth / this.laneCount;
+
+        const shellRect = this.shell.getBoundingClientRect();
+        this.fireworks.resize(shellRect.width, shellRect.height);
+      }
+
+      /** Подключение сенсорных кнопок, тапов по дороге и клавиатуры */
+      bindControls() {
+        window.addEventListener('resize', () => this.handleResize());
+
+        this.ui.btnStart.addEventListener('click', () => this.startRace());
+        this.ui.btnReplay.addEventListener('click', () => this.startRace());
+
+        this.ui.btnSound.addEventListener('click', () => {
+          this.sound.unlock();
+          const muted = this.sound.toggleMute();
+          this.ui.btnSound.textContent = muted ? '🔇' : '🔊';
+          if (!muted && this.state === 'playing') {
+            this.sound.startEngineHum();
+          }
+        });
+
+        // Кнопки ВЛЕВО / ВПРАВО с мультитач-трекингом pointerId
+        const attachSteerButton = (btn, pointerSet) => {
+          const release = (e) => {
+            if (pointerSet.has(e.pointerId)) {
+              pointerSet.delete(e.pointerId);
+            }
+            if (pointerSet.size === 0) {
+              btn.classList.remove('pressed');
+            }
+          };
+
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            this.sound.unlock();
+            pointerSet.add(e.pointerId);
+            btn.classList.add('pressed');
+            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+          }, { passive: false });
+
+          btn.addEventListener('pointerup', release);
+          btn.addEventListener('pointercancel', release);
+          btn.addEventListener('lostpointercapture', release);
+        };
+
+        attachSteerButton(this.ui.btnLeft, this.input.leftPointers);
+        attachSteerButton(this.ui.btnRight, this.input.rightPointers);
+
+        // Кнопка ТУРБО
+        const releaseTurbo = () => this.ui.btnTurbo.classList.remove('pressed');
+        this.ui.btnTurbo.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          this.sound.unlock();
+          this.ui.btnTurbo.classList.add('pressed');
+          this.activateTurbo();
+        }, { passive: false });
+        this.ui.btnTurbo.addEventListener('pointerup', releaseTurbo);
+        this.ui.btnTurbo.addEventListener('pointercancel', releaseTurbo);
+        this.ui.btnTurbo.addEventListener('pointerleave', releaseTurbo);
+
+        // Прямые тапы по левой/правой половине трассы
+        const updateCanvasDir = (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const relX = e.clientX - rect.left;
+          this.input.canvasDir = relX < rect.width / 2 ? -1 : 1;
+        };
+
+        const clearCanvasPointer = (e) => {
+          if (this.input.canvasPointerId === e.pointerId) {
+            this.input.canvasPointerId = null;
+            this.input.canvasDir = 0;
+          }
+        };
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (this.state !== 'playing') return;
+          e.preventDefault();
+          this.sound.unlock();
+          this.input.canvasPointerId = e.pointerId;
+          updateCanvasDir(e);
+          try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }, { passive: false });
+
+        this.canvas.addEventListener('pointermove', (e) => {
+          if (this.input.canvasPointerId === e.pointerId && this.state === 'playing') {
+            e.preventDefault();
+            updateCanvasDir(e);
+          }
+        }, { passive: false });
+
+        this.canvas.addEventListener('pointerup', clearCanvasPointer);
+        this.canvas.addEventListener('pointercancel', clearCanvasPointer);
+        this.canvas.addEventListener('lostpointercapture', clearCanvasPointer);
+
+        // Защита от залипания при сворачивании окна
+        window.addEventListener('blur', () => {
+          this.input.keyLeft = false;
+          this.input.keyRight = false;
+          this.input.leftPointers.clear();
+          this.input.rightPointers.clear();
+          this.input.canvasPointerId = null;
+          this.input.canvasDir = 0;
+          this.ui.btnLeft.classList.remove('pressed');
+          this.ui.btnRight.classList.remove('pressed');
+        });
+
+        // Клавиатура на ПК: ArrowLeft/ArrowRight, A/D, Space
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+            this.input.keyLeft = true;
+            this.ui.btnLeft.classList.add('pressed');
+          } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+            this.input.keyRight = true;
+            this.ui.btnRight.classList.add('pressed');
+          } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+            if (this.state === 'playing' || this.state === 'menu') {
+              e.preventDefault();
+            }
+            if (this.state === 'playing') {
+              this.activateTurbo();
+            } else if (this.state === 'menu') {
+              this.startRace();
+            }
+          } else if (e.code === 'Enter' && this.state === 'menu') {
+            this.startRace();
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+            this.input.keyLeft = false;
+            if (this.input.leftPointers.size === 0) this.ui.btnLeft.classList.remove('pressed');
+          } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+            this.input.keyRight = false;
+            if (this.input.rightPointers.size === 0) this.ui.btnRight.classList.remove('pressed');
+          }
+        });
+      }
+
+      /** Старт заезда со светофором 3 - 2 - 1 - СТАРТ! */
+      startRace() {
+        this.sound.unlock();
+        this.sound.stopEngineHum();
+        this.fireworks.stop();
+        this.resetRace();
+
+        this.ui.startScreen.classList.add('hidden');
+        this.ui.finishScreen.classList.add('hidden');
+        this.ui.finishScreen.classList.remove('visible-card');
+        this.ui.finishBanner.classList.remove('show');
+        this.ui.hud.classList.remove('hidden');
+
+        this.state = 'countdown';
+        this.countdownStep = 3;
+        this.countdownTimer = 0.82;
+        this.sound.countdownBeep(false);
+      }
+
+      /** Активация кнопки ТУРБО при 100% заряде */
+      activateTurbo() {
+        if (this.state !== 'playing') return;
+        if (this.player.turboCharge < 100 || this.player.turboTimer > 0) return;
+
+        this.player.turboCharge = 0;
+        this.player.turboTimer = 3.2;
+        this.player.spinTimer = 0;
+        this.player.spinAngle = 0;
+        this.screenShake = 0.22;
+        this.sound.boostWhoosh();
+        this.addFloatingText('⚡ ТУРБО!', this.getPlayerX(), this.getPlayerY() - 56, '#00f5d4');
+        this.updateTurboUI();
+      }
+
+      getPlayerX() {
+        const margin = 26;
+        return this.roadLeft + margin + this.player.normX * (this.roadWidth - margin * 2);
+      }
+
+      getPlayerY() {
+        return this.height * 0.78;
+      }
+
+      getLaneX(laneIdx) {
+        return this.roadLeft + this.laneWidth * (laneIdx + 0.5);
+      }
+
+      addFloatingText(text, x, y, color = '#ffd43b') {
+        this.floatingTexts.push({ text, x, y, color, life: 1.0 });
+      }
+
+      spawnSparks(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 45 + Math.random() * 145;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            size: 2.5 + Math.random() * 3.5,
+            color,
+            life: 0.5 + Math.random() * 0.35,
+            maxLife: 0.85
+          });
+        }
+      }
+
+      /** Генерация волны препятствий и бонусов (всегда остаётся свободный проезд) */
+      spawnTrackWave() {
+        if (CONFIG.raceDistance - this.distance < 340) return;
+
+        const used = new Set();
+
+        // 1. Препятствие: банан, конус или попутный автомобиль
+        if (Math.random() < 0.76) {
+          const lane = Math.floor(Math.random() * this.laneCount);
+          used.add(lane);
+          const r = Math.random();
+          const type = r < 0.36 ? 'banana' : r < 0.68 ? 'cone' : 'traffic';
+          const carColors = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981', '#a855f7'];
+          this.entities.push({
+            type,
+            lane,
+            y: -62,
+            speedFactor: type === 'traffic' ? 0.52 : 1.0,
+            color: carColors[Math.floor(Math.random() * carColors.length)],
+            phase: Math.random() * Math.PI * 2,
+            hit: false
+          });
+        }
+
+        // 2. Монеты или подарок на свободной полосе
+        const free = [];
+        for (let i = 0; i < this.laneCount; i++) {
+          if (!used.has(i)) free.push(i);
+        }
+
+        if (free.length > 0 && Math.random() < 0.9) {
+          const lane = free[Math.floor(Math.random() * free.length)];
+          if (Math.random() < 0.28) {
+            this.entities.push({
+              type: 'gift',
+              lane,
+              y: -55,
+              speedFactor: 1.0,
+              phase: Math.random() * Math.PI * 2,
+              hit: false
+            });
+          } else {
+            const count = Math.random() < 0.55 ? 3 : 2;
+            for (let c = 0; c < count; c++) {
+              this.entities.push({
+                type: 'coin',
+                lane,
+                y: -50 - c * 46,
+                speedFactor: 1.0,
+                phase: c * 0.55,
+                hit: false
+              });
+            }
+          }
+        }
+      }
+
+      /** Панель ускорения >>> на асфальте */
+      spawnBoostPad() {
+        if (CONFIG.raceDistance - this.distance < 420) return;
+        const lane = Math.floor(Math.random() * this.laneCount);
+        this.entities.push({
+          type: 'boostpad',
+          lane,
+          y: -80,
+          speedFactor: 1.0,
+          phase: 0,
+          hit: false
+        });
+      }
+
+      /** Особая золотая звезда «50» (+10 монет + мини-ускорение) */
+      spawnStar50() {
+        if (CONFIG.raceDistance - this.distance < 380) return;
+        const lane = Math.floor(Math.random() * this.laneCount);
+        this.entities.push({
+          type: 'star50',
+          lane,
+          y: -70,
+          speedFactor: 1.0,
+          phase: 0,
+          hit: false
+        });
+      }
+
+      /* =====================================================================
+         5. ОБНОВЛЕНИЕ ФИЗИКИ И ЛОГИКИ КАДРА (UPDATE)
+         ===================================================================== */
+      update(dt) {
+        this.fireworks.updateAndDraw(dt);
+
+        if (this.state === 'menu') {
+          const idleDelta = 210 * dt;
+          this.worldScrollPx += idleDelta;
+          this.updateDecorations(idleDelta);
+          return;
+        }
+
+        // Отсчёт стартового светофора
+        if (this.state === 'countdown') {
+          this.countdownTimer -= dt;
+          if (this.countdownTimer <= 0) {
+            this.countdownStep -= 1;
+            if (this.countdownStep > 0) {
+              this.countdownTimer = 0.82;
+              this.sound.countdownBeep(false);
+            } else {
+              this.state = 'playing';
+              this.goTextTimer = 1.05;
+              this.currentSpeed = this.baseSpeed * 0.86;
+              this.sound.countdownBeep(true);
+              this.sound.startEngineHum();
+              this.spawnSparks(this.getPlayerX(), this.getPlayerY() + 34, '#00e5ff', 18);
+            }
+          }
+          return;
+        }
+
+        // Плавный выкат сразу после пересечения финишной арки
+        if (this.state === 'finishing') {
+          this.finishDelayTimer -= dt;
+          this.currentSpeed = Math.max(24, this.currentSpeed * (1 - dt * 1.15));
+          const pxDelta = this.currentSpeed * this.pxPerUnit * dt;
+          this.worldScrollPx += pxDelta;
+          this.updateDecorations(pxDelta);
+          this.updateEffects(dt);
+
+          this.player.normX += (0.5 - this.player.normX) * Math.min(1, dt * 3.2);
+          this.player.tilt *= 0.9;
+
+          if (this.finishDelayTimer <= 0) {
+            this.openBirthdayCard();
+          }
+          return;
+        }
+
+        if (this.state === 'finished') {
+          return;
+        }
+
+        // ==================== ОСНОВНОЙ ЗАЕЗД ('playing') ====================
+        this.raceTime += dt;
+        if (this.goTextTimer > 0) this.goTextTimer = Math.max(0, this.goTextTimer - dt);
+        if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt);
+
+        if (this.player.turboTimer > 0) {
+          this.player.turboTimer = Math.max(0, this.player.turboTimer - dt);
+        } else {
+          this.player.turboCharge = Math.min(100, this.player.turboCharge + 3.2 * dt);
+        }
+
+        if (this.player.miniBoostTimer > 0) {
+          this.player.miniBoostTimer = Math.max(0, this.player.miniBoostTimer - dt);
+        }
+
+        if (this.player.invulnTimer > 0) {
+          this.player.invulnTimer = Math.max(0, this.player.invulnTimer - dt);
+        }
+
+        // Целевая скорость с учётом Турбо, мини-буста и разворота
+        const isBoosting = this.player.turboTimer > 0 || this.player.miniBoostTimer > 0;
+        let targetSpeed = this.baseSpeed;
+        if (this.player.turboTimer > 0) {
+          targetSpeed = this.baseSpeed * 1.62;
+        } else if (this.player.miniBoostTimer > 0) {
+          targetSpeed = this.baseSpeed * 1.42;
+        }
+
+        // Забавный 360° разворот при наезде на препятствие (без поражения!)
+        if (this.player.spinTimer > 0) {
+          this.player.spinTimer = Math.max(0, this.player.spinTimer - dt);
+          const spinProgress = 1 - this.player.spinTimer / 0.68;
+          this.player.spinAngle = spinProgress * Math.PI * 2;
+          targetSpeed = this.baseSpeed * 0.45;
+          if (this.player.spinTimer === 0) {
+            this.player.spinAngle = 0;
+          }
+        }
+
+        this.currentSpeed += (targetSpeed - this.currentSpeed) * Math.min(1, dt * 4.8);
+        this.distance += this.currentSpeed * dt;
+        this.sound.updateEngineHum(this.currentSpeed / this.baseSpeed, isBoosting);
+
+        const pxDelta = this.currentSpeed * this.pxPerUnit * dt;
+        this.worldScrollPx += pxDelta;
+
+        // Итоговое направление руля
+        let steer = 0;
+        const leftHeld = this.input.keyLeft || this.input.leftPointers.size > 0;
+        const rightHeld = this.input.keyRight || this.input.rightPointers.size > 0;
+        if (leftHeld) steer -= 1;
+        if (rightHeld) steer += 1;
+        if (steer === 0 && this.input.canvasDir !== 0) {
+          steer = this.input.canvasDir;
+        }
+
+        const controlFactor = this.player.spinTimer > 0 ? 0.45 : 1.0;
+        const targetVx = steer * 1.52 * controlFactor;
+        this.player.vx += (targetVx - this.player.vx) * Math.min(1, dt * 14);
+        this.player.normX = Math.max(0, Math.min(1, this.player.normX + this.player.vx * dt));
+
+        const targetTilt = this.player.vx * 0.14;
+        this.player.tilt += (targetTilt - this.player.tilt) * Math.min(1, dt * 14);
+
+        // Электрический сине-голубой EV-шлейф за BYD Song S3
+        if (Math.random() < (isBoosting ? 0.96 : 0.35)) {
+          const px = this.getPlayerX();
+          const py = this.getPlayerY() + 36;
+          const colors = isBoosting
+            ? ['#00f5d4', '#00e5ff', '#38bdf8', '#ffd43b']
+            : ['#38bdf8', '#94a3b8'];
+          this.particles.push({
+            x: px + (Math.random() - 0.5) * 26,
+            y: py,
+            vx: (Math.random() - 0.5) * 26,
+            vy: 145 + Math.random() * 130,
+            size: isBoosting ? 3.8 + Math.random() * 4 : 2.2 + Math.random() * 2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: isBoosting ? 0.4 : 0.24,
+            maxLife: 0.4
+          });
+        }
+
+        this.updateDecorations(pxDelta);
+
+        // Таймеры спавна объектов
+        this.spawnTimer -= dt;
+        if (this.spawnTimer <= 0) {
+          this.spawnTrackWave();
+          this.spawnTimer = 0.72 + Math.random() * 0.34;
+        }
+
+        this.padTimer -= dt;
+        if (this.padTimer <= 0) {
+          this.spawnBoostPad();
+          this.padTimer = 4.4 + Math.random() * 2.5;
+        }
+
+        this.starTimer -= dt;
+        if (this.starTimer <= 0) {
+          this.spawnStar50();
+          this.starTimer = 6.5 + Math.random() * 3.0;
+        }
+
+        // Проверка столкновений и подбора бонусов
+        const playerX = this.getPlayerX();
+        const playerY = this.getPlayerY();
+
+        for (let i = this.entities.length - 1; i >= 0; i--) {
+          const ent = this.entities[i];
+          ent.y += pxDelta * ent.speedFactor;
+          ent.phase += dt * 5.2;
+
+          if (ent.y > this.height + 100) {
+            this.entities.splice(i, 1);
+            continue;
+          }
+          if (ent.hit) continue;
+
+          const ex = this.getLaneX(ent.lane);
+          const dx = Math.abs(playerX - ex);
+          const dy = Math.abs(playerY - ent.y);
+
+          if (ent.type === 'coin') {
+            if (dx < 35 && dy < 40) {
+              ent.hit = true;
+              this.coins += 1;
+              this.player.turboCharge = Math.min(100, this.player.turboCharge + 10);
+              this.sound.coin();
+              this.spawnSparks(ex, ent.y, '#ffd43b', 7);
+              this.addFloatingText('+1 🪙', ex, ent.y - 16, '#ffd43b');
+            }
+          } else if (ent.type === 'gift') {
+            if (dx < 38 && dy < 44) {
+              ent.hit = true;
+              this.coins += 5;
+              this.gifts += 1;
+              this.player.turboCharge = Math.min(100, this.player.turboCharge + 28);
+              this.sound.gift();
+              this.spawnSparks(ex, ent.y, '#ff6b81', 12);
+              this.spawnSparks(ex, ent.y, '#ffd43b', 10);
+              this.addFloatingText('+5 🎁', ex, ent.y - 18, '#ffe066');
+            }
+          } else if (ent.type === 'star50') {
+            if (dx < 40 && dy < 44) {
+              ent.hit = true;
+              this.coins += 10;
+              this.player.miniBoostTimer = Math.max(this.player.miniBoostTimer, 1.7);
+              this.player.turboCharge = Math.min(100, this.player.turboCharge + 22);
+              this.sound.star50();
+              this.spawnSparks(ex, ent.y, '#ffd43b', 18);
+              this.spawnSparks(ex, ent.y, '#00f5d4', 10);
+              this.addFloatingText(`⭐ +10 • ${CONFIG.age}!`, ex, ent.y - 22, '#ffe066');
+            }
+          } else if (ent.type === 'boostpad') {
+            if (dx < 36 && dy < 42) {
+              ent.hit = true;
+              this.player.miniBoostTimer = Math.max(this.player.miniBoostTimer, 1.65);
+              this.player.turboCharge = Math.min(100, this.player.turboCharge + 14);
+              this.sound.boostWhoosh();
+              this.spawnSparks(playerX, playerY + 24, '#00f5d4', 14);
+              this.addFloatingText('ТУРБО! >>>', playerX, playerY - 48, '#00f5d4');
+            }
+          } else {
+            const hitW = ent.type === 'traffic' ? 30 : 25;
+            const hitH = ent.type === 'traffic' ? 48 : 30;
+            if (dx < hitW && dy < hitH) {
+              ent.hit = true;
+
+              if (this.player.turboTimer > 0) {
+                this.sound.turboSmash();
+                this.spawnSparks(ex, ent.y, '#00f5d4', 14);
+                this.addFloatingText('БАМ! ⚡', ex, ent.y - 18, '#00f5d4');
+              } else if (this.player.invulnTimer <= 0) {
+                this.player.spinTimer = 0.68;
+                this.player.invulnTimer = 1.6;
+                this.screenShake = 0.28;
+                this.sound.spinWobble();
+                this.spawnSparks(playerX, playerY, '#ff4757', 12);
+                const msg =
+                  ent.type === 'banana' ? 'БАНАН! 🍌' :
+                  ent.type === 'cone' ? 'КОНУС! 🚧' : 'БИП-БИП! 🚗';
+                this.addFloatingText(msg, playerX, playerY - 48, '#ff8787');
+              }
+            }
+          }
+        }
+
+        this.entities = this.entities.filter((e) => !e.hit || e.type === 'boostpad');
+
+        this.updateEffects(dt);
+        this.updateHUD();
+        this.updateTurboUI();
+
+        // Пересечение финишной линии «50 ЛЕТ»
+        if (this.distance >= CONFIG.raceDistance) {
+          this.distance = CONFIG.raceDistance;
+          this.triggerFinish();
+        }
+      }
+
+      updateDecorations(pxDelta) {
+        this.decorAccum += pxDelta;
+        if (this.decorAccum >= 68) {
+          this.decorAccum = 0;
+          this.spawnDecorRow(-60);
+        }
+        for (let i = this.decorations.length - 1; i >= 0; i--) {
+          const d = this.decorations[i];
+          d.y += pxDelta;
+          d.phase += 0.05;
+          if (d.y > this.height + 90) {
+            this.decorations.splice(i, 1);
+          }
+        }
+      }
+
+      updateEffects(dt) {
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y -= 54 * dt;
+          ft.life -= dt * 1.15;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+      }
+
+      /** Обновление счётчиков и юбилейной шкалы 0 → 50 ЛЕТ */
+      updateHUD() {
+        const ratio = Math.min(1, this.distance / CONFIG.raceDistance);
+        const pct = ratio * 100;
+        const currentYear = Math.min(CONFIG.age, Math.floor(ratio * CONFIG.age));
+
+        this.ui.coinsVal.textContent = this.coins;
+        this.ui.giftsVal.textContent = this.gifts;
+        this.ui.progFill.style.width = `${pct.toFixed(1)}%`;
+        this.ui.progCar.style.left = `${pct.toFixed(1)}%`;
+        this.ui.progYearBadge.textContent = `${currentYear}/${CONFIG.age}`;
+      }
+
+      /** Обновление шкалы и кнопки Турбо */
+      updateTurboUI() {
+        const pct = Math.floor(this.player.turboCharge);
+        const btn = this.ui.btnTurbo;
+
+        if (this.player.turboTimer > 0) {
+          const remainPct = Math.round((this.player.turboTimer / 3.2) * 100);
+          this.ui.hudTurboFill.style.width = `${remainPct}%`;
+          this.ui.hudTurboPill.classList.add('ready');
+
+          btn.classList.remove('ready');
+          btn.classList.add('active-boost');
+          this.ui.turboBtnLabel.textContent = '🔥 ПОЛНЫЙ ГАЗ!';
+          this.ui.turboBtnSub.textContent = `${this.player.turboTimer.toFixed(1)} с`;
+          this.ui.turboBtnFill.style.height = '100%';
+        } else if (pct >= 100) {
+          this.ui.hudTurboFill.style.width = '100%';
+          this.ui.hudTurboPill.classList.add('ready');
+
+          btn.classList.remove('active-boost');
+          btn.classList.add('ready');
+          this.ui.turboBtnLabel.textContent = '⚡ ТУРБО!';
+          this.ui.turboBtnSub.textContent = 'НАЖМИ!';
+          this.ui.turboBtnFill.style.height = '100%';
+        } else {
+          this.ui.hudTurboFill.style.width = `${pct}%`;
+          this.ui.hudTurboPill.classList.remove('ready');
+
+          btn.classList.remove('ready', 'active-boost');
+          this.ui.turboBtnLabel.textContent = '⚡ ТУРБО';
+          this.ui.turboBtnSub.textContent = `${pct}%`;
+          this.ui.turboBtnFill.style.height = `${pct}%`;
+        }
+      }
+
+      /** Праздничный финиш: фанфара, салют, баннер и открытие открытки */
+      triggerFinish() {
+        this.state = 'finishing';
+        this.finishDelayTimer = 1.85;
+        this.updateHUD();
+        this.sound.stopEngineHum();
+        this.sound.birthdayFanfare();
+        this.fireworks.start();
+        this.ui.finishBanner.classList.add('show');
+      }
+
+      openBirthdayCard() {
+        this.state = 'finished';
+        this.ui.finishBanner.classList.remove('show');
+        this.ui.hud.classList.add('hidden');
+
+        this.ui.statCoins.textContent = `${this.coins}`;
+        this.ui.statGifts.textContent = `${this.gifts}`;
+        this.ui.statTime.textContent = `${this.raceTime.toFixed(1)} с`;
+
+        // Сбрасываем прокрутку открытки к самому верху перед показом
+        this.ui.jubileeCard.scrollTop = 0;
+
+        this.ui.finishScreen.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          this.ui.finishScreen.classList.add('visible-card');
+        });
+      }
+
+      /* =====================================================================
+         6. ОТРИСОВКА КАДРА (RENDER)
+         ===================================================================== */
+      render() {
+        const ctx = this.ctx;
+        ctx.save();
+
+        if (this.screenShake > 0) {
+          const amp = this.screenShake * 18;
+          ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
+        }
+
+        this.drawRoadAndCurbs(ctx);
+        this.drawStartAndFinish(ctx);
+        this.drawDecorations(ctx);
+
+        for (const ent of this.entities) {
+          if (ent.type === 'boostpad') this.drawBoostPad(ctx, ent);
+        }
+        for (const ent of this.entities) {
+          if (ent.type !== 'boostpad') this.drawEntity(ctx, ent);
+        }
+
+        this.drawParticles(ctx);
+        this.drawBYDSongS3(ctx);
+
+        if (this.player.turboTimer > 0 || this.player.miniBoostTimer > 0) {
+          this.drawSpeedStreaks(ctx);
+        }
+
+        this.drawFloatingTexts(ctx);
+
+        if (this.state === 'countdown' || this.goTextTimer > 0) {
+          this.drawTrafficLight(ctx);
+        }
+
+        ctx.restore();
+      }
+
+      drawRoadAndCurbs(ctx) {
+        const w = this.width;
+        const h = this.height;
+        const stripeH = 44;
+        const offset = this.worldScrollPx % (stripeH * 2);
+
+        // Полосатая ярко-зелёная трава в духе Mario Kart
+        ctx.fillStyle = '#2bb656';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#239e48';
+        for (let y = -stripeH * 2 + offset; y < h + stripeH; y += stripeH * 2) {
+          ctx.fillRect(0, y, w, stripeH);
+        }
+
+        // Объёмное шоссе
+        const roadGrad = ctx.createLinearGradient(this.roadLeft, 0, this.roadLeft + this.roadWidth, 0);
+        roadGrad.addColorStop(0, '#334155');
+        roadGrad.addColorStop(0.5, '#475569');
+        roadGrad.addColorStop(1, '#334155');
+        ctx.fillStyle = roadGrad;
+        ctx.fillRect(this.roadLeft, 0, this.roadWidth, h);
+
+        // Красно-белые гоночные поребрики
+        const curbW = 11;
+        const curbSeg = 28;
+        const curbOff = this.worldScrollPx % (curbSeg * 2);
+        for (let y = -curbSeg * 2 + curbOff; y < h + curbSeg; y += curbSeg) {
+          const isRed = Math.floor((y - curbOff) / curbSeg) % 2 === 0;
+          ctx.fillStyle = isRed ? '#ef4444' : '#f8fafc';
+          ctx.fillRect(this.roadLeft - curbW, y, curbW, curbSeg + 1);
+          ctx.fillRect(this.roadLeft + this.roadWidth, y, curbW, curbSeg + 1);
+        }
+
+        // Боковые линии разметки
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillRect(this.roadLeft + 3, 0, 3, h);
+        ctx.fillRect(this.roadLeft + this.roadWidth - 6, 0, 3, h);
+
+        // Пунктир между полосами
+        const dashCycle = 64;
+        const dashOff = this.worldScrollPx % dashCycle;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        for (let lane = 1; lane < this.laneCount; lane++) {
+          const lx = this.roadLeft + lane * this.laneWidth - 2;
+          for (let y = -dashCycle + dashOff; y < h + dashCycle; y += dashCycle) {
+            ctx.fillRect(lx, y, 4, 30);
+          }
+        }
+      }
+
+      drawStartAndFinish(ctx) {
+        const py = this.getPlayerY();
+
+        // Стартовая клетчатая черта
+        const startY = py - 34 + this.distance * this.pxPerUnit;
+        if (startY > -40 && startY < this.height + 60) {
+          this.drawCheckers(ctx, startY, 22);
+        }
+
+        // Золотая клетчатая финишная арка «🏁 ФИНИШ • 50 ЛЕТ! 🏁»
+        const rem = CONFIG.raceDistance - this.distance;
+        const finishY = py - rem * this.pxPerUnit;
+        if (finishY > -150 && finishY < this.height + 120) {
+          this.drawCheckers(ctx, finishY, 32);
+          this.drawGoldenFinishArch(ctx, finishY);
+        }
+      }
+
+      drawCheckers(ctx, y, height) {
+        const cols = 12;
+        const rows = 2;
+        const cw = this.roadWidth / cols;
+        const ch = height / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
+            ctx.fillRect(this.roadLeft + c * cw, y + r * ch, cw + 0.5, ch + 0.5);
+          }
+        }
+      }
+
+      drawGoldenFinishArch(ctx, y) {
+        const x1 = this.roadLeft - 14;
+        const x2 = this.roadLeft + this.roadWidth + 14;
+        const archW = x2 - x1;
+
+        ctx.fillStyle = '#f59f00';
+        ctx.fillRect(x1 - 5, y - 56, 10, 66);
+        ctx.fillRect(x2 - 5, y - 56, 10, 66);
+
+        const grad = ctx.createLinearGradient(x1, y - 66, x2, y - 66);
+        grad.addColorStop(0, '#f59f00');
+        grad.addColorStop(0.5, '#ffe066');
+        grad.addColorStop(1, '#f59f00');
+
+        ctx.fillStyle = grad;
+        this.roundRect(ctx, x1 - 6, y - 70, archW + 12, 38, 12);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#1c1200';
+        ctx.font = '900 15.5px Rubik, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`🏁 ФИНИШ • ${CONFIG.age} ЛЕТ! 🏁`, this.roadLeft + this.roadWidth / 2, y - 51);
+      }
+
+      drawDecorations(ctx) {
+        const leftSpace = this.roadLeft - 14;
+        const rightStart = this.roadLeft + this.roadWidth + 14;
+        const rightSpace = this.width - rightStart;
+
+        for (const d of this.decorations) {
+          const x =
+            d.side === -1
+              ? leftSpace * d.offsetRatio
+              : rightStart + rightSpace * (1 - d.offsetRatio);
+
+          ctx.save();
+          ctx.translate(x, d.y);
+          ctx.scale(d.scale, d.scale);
+
+          if (d.type === 'tree') {
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(4, 7, 16, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath();
+            ctx.arc(0, 0, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(-3, -4, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath();
+            ctx.arc(-6, -7, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (d.type === 'bush') {
+            ctx.fillStyle = '#166534';
+            ctx.beginPath();
+            ctx.arc(-6, 2, 8.5, 0, Math.PI * 2);
+            ctx.arc(6, 2, 8.5, 0, Math.PI * 2);
+            ctx.arc(0, -4, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffd43b';
+            ctx.beginPath();
+            ctx.arc(-3, -1, 2.2, 0, Math.PI * 2);
+            ctx.arc(4, 2, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (d.type === 'balloon') {
+            const sway = Math.sin(d.phase) * 3.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(0, 12);
+            ctx.quadraticCurveTo(sway * 0.5, 4, sway, -6);
+            ctx.stroke();
+
+            ctx.fillStyle = d.color;
+            ctx.beginPath();
+            ctx.ellipse(sway, -14, 8.5, 10.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.beginPath();
+            ctx.ellipse(sway - 2.8, -17.5, 2.3, 3.8, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (d.type === 'banner50') {
+            // Придорожный праздничный знак «50»
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(-1.5, -14, 3, 28);
+
+            const dir = d.side === -1 ? -1 : 1;
+            const bx = dir === -1 ? -28 : 2;
+            ctx.fillStyle = '#1d4ed8';
+            this.roundRect(ctx, bx, -13, 26, 17, 4);
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = '#ffd43b';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffd43b';
+            ctx.font = '900 11px Rubik, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(CONFIG.age), bx + 13, -4);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      drawBoostPad(ctx, ent) {
+        const x = this.getLaneX(ent.lane);
+        const y = ent.y;
+        const w = this.laneWidth * 0.72;
+        const h = 58;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.24)';
+        this.roundRect(ctx, -w / 2, -h / 2, w, h, 8);
+        ctx.fill();
+
+        const chevrons = [-16, 0, 16];
+        chevrons.forEach((cy, idx) => {
+          const lit = ((ent.phase * 1.4 - idx * 0.7) % 3 + 3) % 3 < 1.25;
+          ctx.strokeStyle = lit ? '#ffd43b' : '#00f5d4';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.32, cy + 7);
+          ctx.lineTo(0, cy - 7);
+          ctx.lineTo(w * 0.32, cy + 7);
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      drawEntity(ctx, ent) {
+        const x = this.getLaneX(ent.lane);
+        const y = ent.y;
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (ent.type === 'coin') {
+          const sx = 0.55 + Math.abs(Math.cos(ent.phase)) * 0.45;
+          ctx.fillStyle = 'rgba(0,0,0,0.24)';
+          ctx.beginPath();
+          ctx.ellipse(0, 13, 10, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.scale(sx, 1);
+          ctx.fillStyle = '#f59f00';
+          ctx.beginPath();
+          ctx.arc(0, 0, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffd43b';
+          ctx.beginPath();
+          ctx.arc(0, 0, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff9db';
+          ctx.fillRect(-2, -6, 4, 12);
+        } else if (ent.type === 'gift') {
+          const bob = Math.sin(ent.phase * 1.5) * 3;
+          ctx.translate(0, bob);
+
+          ctx.fillStyle = 'rgba(255, 212, 59, 0.32)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ff4757';
+          this.roundRect(ctx, -15, -15, 30, 30, 6);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillRect(-3.5, -15, 7, 30);
+          ctx.fillRect(-15, -3.5, 30, 7);
+
+          ctx.beginPath();
+          ctx.ellipse(-6, -16, 5, 3.5, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(6, -16, 5, 3.5, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (ent.type === 'star50') {
+          const pulse = 1 + Math.sin(ent.phase * 1.8) * 0.08;
+          ctx.scale(pulse, pulse);
+
+          const halo = ctx.createRadialGradient(0, 0, 6, 0, 0, 28);
+          halo.addColorStop(0, 'rgba(255, 224, 102, 0.78)');
+          halo.addColorStop(1, 'rgba(255, 212, 59, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 0, 28, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd43b';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? 20 : 10;
+            const ang = (Math.PI / 5) * i - Math.PI / 2;
+            const sx = Math.cos(ang) * rad;
+            const sy = Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#1c1100';
+          ctx.font = '900 11.5px Rubik, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(CONFIG.age), 0, 1);
+        } else if (ent.type === 'banana') {
+          ctx.fillStyle = 'rgba(0,0,0,0.24)';
+          ctx.beginPath();
+          ctx.ellipse(0, 10, 15, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -13);
+          ctx.quadraticCurveTo(-18, 2, -15, 11);
+          ctx.quadraticCurveTo(-6, 4, 0, 8);
+          ctx.quadraticCurveTo(6, 4, 15, 11);
+          ctx.quadraticCurveTo(18, 2, 0, -13);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#713f12';
+          ctx.fillRect(-2, -16, 4, 5);
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.arc(-3.5, -2, 1.5, 0, Math.PI * 2);
+          ctx.arc(3.5, -2, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (ent.type === 'cone') {
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.beginPath();
+          ctx.ellipse(0, 11, 14, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f97316';
+          this.roundRect(ctx, -13, 5, 26, 8, 3);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(-10, 7);
+          ctx.lineTo(-3, -15);
+          ctx.lineTo(3, -15);
+          ctx.lineTo(10, 7);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-6.8, -2);
+          ctx.lineTo(-4.8, -8);
+          ctx.lineTo(4.8, -8);
+          ctx.lineTo(6.8, -2);
+          ctx.closePath();
+          ctx.fill();
+        } else if (ent.type === 'traffic') {
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          this.roundRect(ctx, -18, -28, 40, 62, 12);
+          ctx.fill();
+
+          ctx.fillStyle = ent.color;
+          this.roundRect(ctx, -19, -31, 38, 62, 11);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#1e293b';
+          this.roundRect(ctx, -14, -14, 28, 28, 6);
+          ctx.fill();
+
+          ctx.fillStyle = '#ff2442';
+          ctx.fillRect(-15, 26, 9, 4);
+          ctx.fillRect(6, 26, 9, 4);
+        }
+
+        ctx.restore();
+      }
+
+      /** Детализированная серая металлическая BYD Song S3 с арками, панорамной крышей и LED-полосой */
+      drawBYDSongS3(ctx) {
+        const px = this.getPlayerX();
+        const py = this.getPlayerY();
+
+        ctx.save();
+        if (this.player.invulnTimer > 0 && Math.floor(this.player.invulnTimer * 16) % 2 === 0) {
+          ctx.globalAlpha = 0.52;
+        }
+
+        ctx.translate(px, py);
+        ctx.rotate(this.player.tilt + this.player.spinAngle);
+
+        const isTurbo = this.player.turboTimer > 0;
+        const isMini = this.player.miniBoostTimer > 0;
+        const isSpinningOrBraking = this.player.spinTimer > 0 || this.state === 'finishing';
+
+        // Неоновая EV-аура и реактивный поток при ускорении
+        if (isTurbo || isMini) {
+          const aura = ctx.createRadialGradient(0, 8, 12, 0, 8, 64);
+          aura.addColorStop(0, isTurbo ? 'rgba(0, 245, 212, 0.58)' : 'rgba(0, 229, 255, 0.44)');
+          aura.addColorStop(1, 'rgba(0, 229, 255, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 8, 64, 0, Math.PI * 2);
+          ctx.fill();
+
+          const flameLen = (isTurbo ? 28 : 18) + Math.random() * 14;
+          ctx.fillStyle = '#00e5ff';
+          ctx.beginPath();
+          ctx.moveTo(-15, 39);
+          ctx.lineTo(-10, 39 + flameLen);
+          ctx.lineTo(-5, 39);
+          ctx.moveTo(5, 39);
+          ctx.lineTo(10, 39 + flameLen);
+          ctx.lineTo(15, 39);
+          ctx.fill();
+
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.moveTo(-12.5, 39);
+          ctx.lineTo(-10, 39 + flameLen * 0.58);
+          ctx.lineTo(-7.5, 39);
+          ctx.moveTo(7.5, 39);
+          ctx.lineTo(10, 39 + flameLen * 0.58);
+          ctx.lineTo(12.5, 39);
+          ctx.fill();
+        }
+
+        // Свет передних LED-фар
+        const beams = ctx.createLinearGradient(0, -39, 0, -112);
+        beams.addColorStop(0, 'rgba(224, 242, 254, 0.36)');
+        beams.addColorStop(1, 'rgba(224, 242, 254, 0)');
+        ctx.fillStyle = beams;
+        ctx.beginPath();
+        ctx.moveTo(-18, -39);
+        ctx.lineTo(-35, -110);
+        ctx.lineTo(-4, -110);
+        ctx.lineTo(-8, -39);
+        ctx.moveTo(8, -39);
+        ctx.lineTo(4, -110);
+        ctx.lineTo(35, -110);
+        ctx.lineTo(18, -39);
+        ctx.fill();
+
+        // Тень под кузовом кроссовера
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        this.roundRect(ctx, -23, -37, 50, 85, 16);
+        ctx.fill();
+
+        // Колёса и выступающие пластиковые арки кроссовера
+        ctx.fillStyle = '#0f172a';
+        this.roundRect(ctx, -27, -26, 6.5, 17, 3);
+        ctx.fill();
+        this.roundRect(ctx, 20.5, -26, 6.5, 17, 3);
+        ctx.fill();
+        this.roundRect(ctx, -27, 14, 6.5, 17, 3);
+        ctx.fill();
+        this.roundRect(ctx, 20.5, 14, 6.5, 17, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#334155';
+        this.roundRect(ctx, -25.2, -28, 4, 21, 2);
+        ctx.fill();
+        this.roundRect(ctx, 21.2, -28, 4, 21, 2);
+        ctx.fill();
+        this.roundRect(ctx, -25.2, 12, 4, 21, 2);
+        ctx.fill();
+        this.roundRect(ctx, 21.2, 12, 4, 21, 2);
+        ctx.fill();
+
+        // Металлический серый кузов BYD Song S3 с глянцевым градиентом
+        const bodyGrad = ctx.createLinearGradient(-24, -42, 24, 42);
+        bodyGrad.addColorStop(0, '#94a3b8');
+        bodyGrad.addColorStop(0.32, '#e2e8f0');
+        bodyGrad.addColorStop(0.58, '#94a3b8');
+        bodyGrad.addColorStop(0.84, '#64748b');
+        bodyGrad.addColorStop(1, '#475569');
+
+        ctx.fillStyle = bodyGrad;
+        this.roundRect(ctx, -23.5, -42, 47, 84, 16);
+        ctx.fill();
+
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.stroke();
+
+        // Глянцевый боковой блик металлика
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        this.roundRect(ctx, -20.5, -34, 3.2, 64, 2);
+        ctx.fill();
+
+        // Боковые зеркала
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(-25.5, -14, 4.8, 3, -0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(25.5, -14, 4.8, 3, 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Выштамповки капота
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(-14, -35);
+        ctx.lineTo(-10, -19);
+        ctx.moveTo(14, -35);
+        ctx.lineTo(10, -19);
+        ctx.stroke();
+
+        // Тёмная панорамная крыша + лобовое и заднее стёкла
+        const roofGrad = ctx.createLinearGradient(0, -23, 0, 28);
+        roofGrad.addColorStop(0, '#1e293b');
+        roofGrad.addColorStop(0.45, '#0b1120');
+        roofGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = roofGrad;
+        this.roundRect(ctx, -17.5, -22, 35, 50, 9.5);
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Глянцевые блики на лобовом стекле и панорамном люке
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(-13.5, -19);
+        ctx.lineTo(13.5, -19);
+        ctx.lineTo(10, -11.5);
+        ctx.lineTo(-10, -11.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+        this.roundRect(ctx, -13, -7, 26, 22, 5);
+        ctx.fill();
+
+        // Задний спойлер
+        ctx.fillStyle = '#334155';
+        this.roundRect(ctx, -16.5, 26.5, 33, 3.6, 1.8);
+        ctx.fill();
+
+        // Передние светодиодные фары
+        ctx.fillStyle = '#f0f9ff';
+        ctx.beginPath();
+        ctx.ellipse(-15, -38, 5.2, 2.5, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(15, -38, 5.2, 2.5, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Фирменная сплошная красная LED-полоса задних фонарей BYD
+        // Ярко вспыхивает при ускорении (Турбо/буст) или заносе/торможении
+        const ledBright = isTurbo || isMini || isSpinningOrBraking;
+        ctx.save();
+        ctx.shadowColor = '#ff2442';
+        ctx.shadowBlur = ledBright ? 24 : 11;
+        ctx.fillStyle = ledBright ? '#ff1236' : '#ff2a4b';
+        this.roundRect(ctx, -20.5, 34.8, 41, ledBright ? 5.4 : 4.4, 2.6);
+        ctx.fill();
+        ctx.fillStyle = ledBright ? '#ffffff' : '#ffd6de';
+        this.roundRect(ctx, -17.5, 36.5, 35, ledBright ? 2.2 : 1.5, 1);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      drawParticles(ctx) {
+        for (const p of this.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      drawSpeedStreaks(ctx) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 245, 212, 0.36)';
+        ctx.lineWidth = 2.6;
+        for (let i = 0; i < 10; i++) {
+          const left = i % 2 === 0;
+          const x = left ? 7 + i * 6 : this.width - 7 - i * 6;
+          const y = ((this.worldScrollPx * 2.3 + i * 113) % (this.height + 120)) - 60;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + 66);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      drawFloatingTexts(ctx) {
+        ctx.save();
+        ctx.font = '900 17px Rubik, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const ft of this.floatingTexts) {
+          ctx.globalAlpha = Math.max(0, Math.min(1, ft.life));
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(9, 16, 35, 0.88)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.restore();
+      }
+
+      drawTrafficLight(ctx) {
+        const cx = this.width / 2;
+        const cy = this.height * 0.32;
+
+        ctx.save();
+        if (this.state === 'countdown') {
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#ffd43b';
+          ctx.lineWidth = 3;
+          this.roundRect(ctx, cx - 80, cy - 33, 160, 66, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          const lights = [
+            { x: cx - 46, on: this.countdownStep <= 3, color: '#ff4757' },
+            { x: cx,      on: this.countdownStep <= 2, color: '#ffd43b' },
+            { x: cx + 46, on: this.countdownStep <= 1, color: '#ffd43b' }
+          ];
+
+          lights.forEach((l) => {
+            ctx.beginPath();
+            ctx.arc(l.x, cy, 18, 0, Math.PI * 2);
+            ctx.fillStyle = l.on ? l.color : '#334155';
+            ctx.shadowColor = l.on ? l.color : 'transparent';
+            ctx.shadowBlur = l.on ? 18 : 0;
+            ctx.fill();
+          });
+
+          ctx.shadowBlur = 0;
+          ctx.font = '900 58px Rubik, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = '#0f172a';
+          ctx.strokeText(String(this.countdownStep), cx, cy + 74);
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillText(String(this.countdownStep), cx, cy + 74);
+        } else if (this.goTextTimer > 0) {
+          ctx.globalAlpha = Math.min(1, this.goTextTimer * 2);
+          ctx.font = '900 56px Rubik, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 9;
+          ctx.strokeStyle = '#0f172a';
+          ctx.strokeText('СТАРТ!', cx, cy + 16);
+          ctx.fillStyle = '#2ed573';
+          ctx.fillText('СТАРТ!', cx, cy + 16);
+        }
+        ctx.restore();
+      }
+
+      roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      startLoop() {
+        const tick = (ts) => {
+          if (!this.lastTimestamp) this.lastTimestamp = ts;
+          const dt = Math.min((ts - this.lastTimestamp) / 1000, 0.05);
+          this.lastTimestamp = ts;
+
+          this.update(dt);
+          this.render();
+
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }
+
+    /* =======================================================================
+       7. ЗАПУСК ПОСЛЕ ЗАГРУЗКИ СТРАНИЦЫ
+       ======================================================================= */
+    window.onload = function () {
+      try {
+        const game = new JubileeRaceGame();
+        game.startLoop();
+      } catch (err) {
+        console.error('Ошибка запуска игры:', err);
+      }
+    };
+  </script>
+</body>
+</html>
